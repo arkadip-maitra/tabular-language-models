@@ -1,0 +1,33 @@
+# Fuller pretrained-ICL protocol. This is the matrix executed after v1.
+# SAP README quality path: 8192 context, bagging 8, ~80GB GPU.
+protocol: full
+seed: 42
+seeds: [42, 123, 7]
+test_size: 0.3
+context_cap: 8192
+out_dir: results/raw
+
+datasets:
+  - credit-g
+  - ames_housing
+  - adult
+  - california_housing
+
+models:
+  sap:
+    max_context_size: 8192
+    bagging: 8
+    test_chunk_size: 1000
+    oom_fallback_context: 2048
+  tabicl:
+    n_estimators: 8
+    kv_cache: true
+  catboost:
+    iterations: 500
+    verbose: false
+    allow_writing_files: false
+
+sweep:
+  dataset: credit-g
+  sap_context_sizes: [512, 2048, 8192]
+  tabicl_n_estimators: [1, 4, 8]

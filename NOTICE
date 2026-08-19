@@ -1,0 +1,31 @@
+sap-rpt-vs-tabicl
+Copyright 2026 Arkadip Maitra
+
+This repository's original comparison code, configs, docs, and cluster
+helpers are licensed under Apache License 2.0.
+
+Third-party software and model weights used at runtime:
+
+1. sap-rpt-1-oss (SAP SE)
+   Source: https://github.com/SAP-samples/sap-rpt-1-oss
+   Code license: Apache-2.0
+   Model checkpoints: trained on T4 / TabLib subsets and are intended for
+   research purposes only. Commercial or production use of the default
+   weights is not permitted by those dataset restrictions.
+   Hugging Face: https://huggingface.co/SAP/sap-rpt-1-oss
+
+2. TabICL (SODA / Inria)
+   Source: https://github.com/soda-inria/tabicl
+   Used as a released pretrained checkpoint (TabICLv2). This comparison
+   does not run TabICL pretraining.
+
+3. CatBoost (Yandex)
+   Source: https://github.com/catboost/catboost
+   Used as a default-hyperparameter tree baseline.
+
+4. OpenML / scikit-learn datasets
+   credit-g (OpenML 31), Ames housing (OpenML 531), California housing,
+   and breast cancer (smoke test only).
+
+This comparison is a research / application-prep diagnostic. It is not a
+production benchmark and not a claim of foundation-model training.

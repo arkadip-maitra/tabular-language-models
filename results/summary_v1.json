@@ -1,0 +1,475 @@
+{
+  "n_runs": 13,
+  "n_ok": 13,
+  "n_error": 0,
+  "runs": [
+    {
+      "status": "ok",
+      "model": "catboost-default",
+      "model_key": "catboost",
+      "dataset": "ames_housing",
+      "task": "regression",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 354,
+      "n_test": 152,
+      "n_features": 13,
+      "fit_kind": "supervised_train",
+      "constructor": {
+        "iterations": 200,
+        "verbose": false,
+        "allow_writing_files": false,
+        "thread_count": -1
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:39.533812+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.8735964552224309,
+        "rmse": 3.0689932245164977,
+        "mae": 1.9438163322360784
+      },
+      "profile": {
+        "fit_s": 0.1157,
+        "predict_s": 0.0019,
+        "peak_cuda_gib": 0.032,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 78848.6
+    },
+    {
+      "status": "ok",
+      "model": "sap-rpt",
+      "model_key": "sap",
+      "dataset": "ames_housing",
+      "task": "regression",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 354,
+      "n_test": 152,
+      "n_features": 13,
+      "fit_kind": "context_store",
+      "constructor": {
+        "max_context_size": 2048,
+        "bagging": 1,
+        "test_chunk_size": 1000,
+        "degraded": false
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:47:31.265237+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.9253252123481055,
+        "rmse": 2.3588661659398547,
+        "mae": 1.5907894736842105
+      },
+      "profile": {
+        "fit_s": 2.7571,
+        "predict_s": 1.6259,
+        "peak_cuda_gib": 0.558,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 93.49
+    },
+    {
+      "status": "ok",
+      "model": "tabicl",
+      "model_key": "tabicl",
+      "dataset": "ames_housing",
+      "task": "regression",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 354,
+      "n_test": 152,
+      "n_features": 13,
+      "fit_kind": "context_store",
+      "constructor": {
+        "n_estimators": 4,
+        "kv_cache": true,
+        "flash_attn": false,
+        "checkpoint_note": "released TabICLv2 weights; no pretraining in this repo"
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:31.448441+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.9113698619029237,
+        "rmse": 2.5698455109637814,
+        "mae": 1.6320722379182517
+      },
+      "profile": {
+        "fit_s": 2.3454,
+        "predict_s": 0.1266,
+        "peak_cuda_gib": 0.283,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 1200.67
+    },
+    {
+      "status": "ok",
+      "model": "catboost-default",
+      "model_key": "catboost",
+      "dataset": "california_housing",
+      "task": "regression",
+      "semantic": false,
+      "seed": 42,
+      "n_train": 2048,
+      "n_test": 6192,
+      "n_features": 8,
+      "fit_kind": "supervised_train",
+      "constructor": {
+        "iterations": 200,
+        "verbose": false,
+        "allow_writing_files": false,
+        "thread_count": -1
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:39.664698+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.7932934453703973,
+        "rmse": 0.5208748827687615,
+        "mae": 0.35925213643602244
+      },
+      "profile": {
+        "fit_s": 0.095,
+        "predict_s": 0.0017,
+        "peak_cuda_gib": 0.032,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 3584165.17
+    },
+    {
+      "status": "ok",
+      "model": "sap-rpt",
+      "model_key": "sap",
+      "dataset": "california_housing",
+      "task": "regression",
+      "semantic": false,
+      "seed": 42,
+      "n_train": 2048,
+      "n_test": 6192,
+      "n_features": 8,
+      "fit_kind": "context_store",
+      "constructor": {
+        "max_context_size": 2048,
+        "bagging": 1,
+        "test_chunk_size": 1000,
+        "degraded": false
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:47:35.667558+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.8486222505730744,
+        "rmse": 0.44574585534072764,
+        "mae": 0.28631732356266154
+      },
+      "profile": {
+        "fit_s": 2.6173,
+        "predict_s": 2.7659,
+        "peak_cuda_gib": 0.997,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 2238.67
+    },
+    {
+      "status": "ok",
+      "model": "tabicl",
+      "model_key": "tabicl",
+      "dataset": "california_housing",
+      "task": "regression",
+      "semantic": false,
+      "seed": 42,
+      "n_train": 2048,
+      "n_test": 6192,
+      "n_features": 8,
+      "fit_kind": "context_store",
+      "constructor": {
+        "n_estimators": 4,
+        "kv_cache": true,
+        "flash_attn": false,
+        "checkpoint_note": "released TabICLv2 weights; no pretraining in this repo"
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:35.211367+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "r2",
+        "r2": 0.841548217996759,
+        "rmse": 0.45604201454891474,
+        "mae": 0.29215442512814543
+      },
+      "profile": {
+        "fit_s": 2.5851,
+        "predict_s": 1.1748,
+        "peak_cuda_gib": 0.765,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 5270.81
+    },
+    {
+      "status": "ok",
+      "model": "catboost-default",
+      "model_key": "catboost",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "supervised_train",
+      "constructor": {
+        "iterations": 200,
+        "verbose": false,
+        "allow_writing_files": false,
+        "thread_count": -1
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:38.992785+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.7666666666666667,
+        "roc_auc": 0.7847619047619049,
+        "log_loss": 0.50058899124479
+      },
+      "profile": {
+        "fit_s": 0.5147,
+        "predict_s": 0.0119,
+        "peak_cuda_gib": 0.032,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 25216.1
+    },
+    {
+      "status": "ok",
+      "model": "sap-rpt",
+      "model_key": "sap",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "max_context_size": 2048,
+        "bagging": 1,
+        "test_chunk_size": 1000,
+        "degraded": false
+      },
+      "tag": "credit-g__sap__ctx2048",
+      "started_at": "2026-08-19T11:47:56.768769+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.71,
+        "roc_auc": 0.7675396825396825,
+        "log_loss": 0.5188644528388977
+      },
+      "profile": {
+        "fit_s": 2.6533,
+        "predict_s": 2.3408,
+        "peak_cuda_gib": 0.85,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 128.16
+    },
+    {
+      "status": "ok",
+      "model": "sap-rpt",
+      "model_key": "sap",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 512,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "max_context_size": 512,
+        "bagging": 1,
+        "test_chunk_size": 1000,
+        "degraded": false
+      },
+      "tag": "credit-g__sap__ctx512",
+      "started_at": "2026-08-19T11:47:44.229246+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.7133333333333334,
+        "roc_auc": 0.7617989417989417,
+        "log_loss": 0.5207509994506836
+      },
+      "profile": {
+        "fit_s": 5.0268,
+        "predict_s": 7.335,
+        "peak_cuda_gib": 0.764,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 40.9
+    },
+    {
+      "status": "ok",
+      "model": "sap-rpt",
+      "model_key": "sap",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "max_context_size": 2048,
+        "bagging": 1,
+        "test_chunk_size": 1000,
+        "degraded": false
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:47:18.114962+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.71,
+        "roc_auc": 0.7675396825396825,
+        "log_loss": 0.5188644528388977
+      },
+      "profile": {
+        "fit_s": 5.4091,
+        "predict_s": 7.5685,
+        "peak_cuda_gib": 0.849,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 39.64
+    },
+    {
+      "status": "ok",
+      "model": "tabicl",
+      "model_key": "tabicl",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "n_estimators": 1,
+        "kv_cache": true,
+        "flash_attn": false,
+        "checkpoint_note": "released TabICLv2 weights; no pretraining in this repo"
+      },
+      "tag": "credit-g__tabicl__est1",
+      "started_at": "2026-08-19T11:43:42.829739+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.7666666666666667,
+        "roc_auc": 0.7914285714285714,
+        "log_loss": 0.48997583985328674
+      },
+      "profile": {
+        "fit_s": 1.2851,
+        "predict_s": 0.0446,
+        "peak_cuda_gib": 0.239,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 6719.15
+    },
+    {
+      "status": "ok",
+      "model": "tabicl",
+      "model_key": "tabicl",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "n_estimators": 4,
+        "kv_cache": true,
+        "flash_attn": false,
+        "checkpoint_note": "released TabICLv2 weights; no pretraining in this repo"
+      },
+      "tag": "credit-g__tabicl__est4",
+      "started_at": "2026-08-19T11:43:44.333562+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.7633333333333333,
+        "roc_auc": 0.7924338624338624,
+        "log_loss": 0.4877970814704895
+      },
+      "profile": {
+        "fit_s": 1.0207,
+        "predict_s": 0.0636,
+        "peak_cuda_gib": 0.424,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 4715.37
+    },
+    {
+      "status": "ok",
+      "model": "tabicl",
+      "model_key": "tabicl",
+      "dataset": "credit-g",
+      "task": "classification",
+      "semantic": true,
+      "seed": 42,
+      "n_train": 700,
+      "n_test": 300,
+      "n_features": 20,
+      "fit_kind": "context_store",
+      "constructor": {
+        "n_estimators": 4,
+        "kv_cache": true,
+        "flash_attn": false,
+        "checkpoint_note": "released TabICLv2 weights; no pretraining in this repo"
+      },
+      "tag": null,
+      "started_at": "2026-08-19T11:43:27.473218+00:00",
+      "error": null,
+      "degraded": false,
+      "metrics": {
+        "primary_metric": "roc_auc",
+        "accuracy": 0.7633333333333333,
+        "roc_auc": 0.7924338624338624,
+        "log_loss": 0.4877970814704895
+      },
+      "profile": {
+        "fit_s": 1.4592,
+        "predict_s": 0.0757,
+        "peak_cuda_gib": 0.424,
+        "device": "cuda:0"
+      },
+      "predict_rows_per_s": 3962.12
+    }
+  ]
+}

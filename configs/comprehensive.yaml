@@ -1,0 +1,50 @@
+# Extra-pass protocol: full Ames, matched latency, profile split, tuned CatBoost, TabICL+skrub.
+# SAP Ames override uses max_context_size=2048 so bagging=8 can engage (n_train ~2051).
+# Adult / credit-g keep the global 8192 / bagging=8 setting (credit-g still collapses to bagging 1).
+protocol: comprehensive
+seed: 42
+seeds: [42, 123, 7]
+test_size: 0.3
+context_cap: 8192
+n_test_latency: 1000
+warmup_rows: 8
+out_dir: results/raw
+
+datasets:
+  - credit-g
+  - ames_housing
+  - adult
+
+skrub_datasets:
+  - credit-g
+  - ames_housing
+
+dataset_overrides:
+  ames_housing:
+    sap:
+      max_context_size: 2048
+      bagging: 8
+      test_chunk_size: 1000
+      oom_fallback_context: 512
+
+models:
+  sap:
+    max_context_size: 8192
+    bagging: 8
+    test_chunk_size: 1000
+    oom_fallback_context: 2048
+  tabicl:
+    n_estimators: 8
+    kv_cache: true
+  catboost:
+    iterations: 500
+    verbose: false
+    allow_writing_files: false
+    val_frac: 0.2
+    grid_depths: [4, 6, 8]
+    grid_learning_rates: [0.03, 0.1]
+
+sweep:
+  dataset: credit-g
+  sap_context_sizes: [512, 2048, 8192]
+  tabicl_n_estimators: [1, 4, 8]

@@ -1,0 +1,30 @@
+# Short pretrained-ICL diagnostic. This is the protocol that actually ran in v1.
+protocol: default
+seed: 42
+test_size: 0.3
+context_cap: 2048
+out_dir: results/raw
+
+datasets:
+  - credit-g
+  - ames_housing
+  - california_housing
+
+models:
+  sap:
+    max_context_size: 2048
+    bagging: 1
+    test_chunk_size: 1000
+    oom_fallback_context: 512
+  tabicl:
+    n_estimators: 4
+    kv_cache: true
+  catboost:
+    iterations: 200
+    verbose: false
+    allow_writing_files: false
+
+sweep:
+  dataset: credit-g
+  sap_context_sizes: [512, 2048]
+  tabicl_n_estimators: [1, 4]
