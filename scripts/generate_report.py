@@ -13,7 +13,13 @@ from saprpt_vs_tabicl.report import write_summary
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Aggregate raw JSON runs into summary + findings")
-    parser.add_argument("--raw", default=str(ROOT / "results/raw"))
+    parser.add_argument(
+        "--raw",
+        action="append",
+        dest="raw_dirs",
+        default=None,
+        help="directory of per-run JSON (repeatable)",
+    )
     parser.add_argument("--summary", default=str(ROOT / "results/summary.json"))
     parser.add_argument("--findings", default=str(ROOT / "docs/findings.md"))
     parser.add_argument("--figures", default=str(ROOT / "results/figures"))
@@ -22,8 +28,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    raw_dirs = [Path(p) for p in (args.raw_dirs or [str(ROOT / "results/raw")])]
     compact = write_summary(
-        Path(args.raw),
+        raw_dirs,
         Path(args.summary),
         Path(args.findings),
         Path(args.figures),

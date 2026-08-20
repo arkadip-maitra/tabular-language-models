@@ -3,6 +3,7 @@ from saprpt_vs_tabicl.models.catboost_model import CatBoostAdapter, CatBoostTune
 from saprpt_vs_tabicl.models.sap_rpt import SapRptAdapter
 from saprpt_vs_tabicl.models.tabicl import TabiclAdapter
 from saprpt_vs_tabicl.models.tabicl_skrub import TabiclSkrubAdapter
+from saprpt_vs_tabicl.models.tabpfn import TabpfnAdapter
 
 ADAPTERS = {
     "sap": SapRptAdapter,
@@ -10,6 +11,7 @@ ADAPTERS = {
     "catboost": CatBoostAdapter,
     "catboost_tuned": CatBoostTunedAdapter,
     "tabicl_skrub": TabiclSkrubAdapter,
+    "tabpfn": TabpfnAdapter,
 }
 
 __all__ = [
@@ -18,6 +20,7 @@ __all__ = [
     "SapRptAdapter",
     "TabiclAdapter",
     "TabiclSkrubAdapter",
+    "TabpfnAdapter",
     "CatBoostAdapter",
     "CatBoostTunedAdapter",
 ]

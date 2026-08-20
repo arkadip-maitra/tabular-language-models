@@ -17,28 +17,32 @@ the released weights.
 
 ## Headline results
 
-Extra pass on two OpenShift H100s (`configs/comprehensive.yaml`):
-3 seeds, full Ames (ISU 2930×79), matched `n_test≈1000` latency,
-profile split, CatBoost grid, TabICL+skrub on Ames+credit-g.
-**42/42 runs ok**. Details: [`docs/findings.md`](docs/findings.md).
-Earlier matrices: [`docs/findings_full.md`](docs/findings_full.md)
-(`house_prices` 1460-row Ames) and [`docs/findings_v1.md`](docs/findings_v1.md)
-(OpenML 531).
+Extra pass + ablations on two OpenShift H100s
+(`configs/comprehensive.yaml` + `configs/ablation.yaml`):
+3 seeds, full Ames (ISU 2930×79), matched `n_test≈1000` latency.
+**114/117 runs ok** (3 TabPFN license errors). Details:
+[`docs/findings.md`](docs/findings.md). Earlier matrices:
+[`docs/findings_full.md`](docs/findings_full.md) (Kaggle Ames 1460) and
+[`docs/findings_v1.md`](docs/findings_v1.md) (OpenML 531).
 
-- **Full Ames** (bagging=8, n_train=2051): SAP-RPT R² **0.936 ± 0.001**,
+- **Full Ames** (n_train=2051): SAP-RPT R² **0.936 ± 0.001**,
   TabICL+skrub 0.931 ± 0.011, CatBoost 0.928 ± 0.002, TabICL 0.926 ± 0.013.
-- **credit-g**: TabICL AUC **0.784 ± 0.010**, CatBoost 0.776 ± 0.021,
-  SAP-RPT 0.770 ± 0.009. Skrub does not help TabICL here.
-- **Adult** (8192 context, SAP bagging=8): CatBoost-tuned AUC **0.923 ± 0.001**,
-  TabICL 0.922 ± 0.001, SAP-RPT 0.917 ± 0.000. Matched 1000-row latency:
-  SAP ~16.5s vs TabICL ~0.5s vs CatBoost ~0.01s. SAP full 14.6k test is
-  still ~245s.
+  Seed 123 TabICL is higher (0.9405 > SAP 0.9364).
+- Same splits, SAP **bagging=1**: R² **0.935 ± 0.001** — bagging=8 does not
+  move quality; it does move latency (~21s → **2.65s**).
+- Destroying column names or hashing categorical cells **does not drop**
+  SAP Ames (0.935–0.937). The 1460-row miss was row count, not English headers.
+- **credit-g**: TabICL AUC **0.784 ± 0.010**. SAP 0.770; 512×8 bags 0.773.
+  TabPFN did not score (`TABPFN_TOKEN` / Prior Labs license).
+- **California** (8192/8): TabICL 0.870 vs SAP 0.868 (tie); CatBoost 0.838.
+- **Adult**: CatBoost-tuned AUC **0.923**. Matched n=1000: SAP ~16.5s vs
+  TabICL **0.20s** after burn-in (comprehensive 0.54s mixed a cold seed).
+  SAP full 14.6k test is still ~245s.
 
-SAP’s MiniLM semantics plus bagging=8 **do** win the real mixed-type Ames
-table. They did not on the 1460-row Kaggle split where bagging could not
-engage. Quality is close on Adult/credit-g; matched-n predict is still
-~30× slower than TabICL, and full Adult test is ~200×. No run was
-`degraded`. FlashAttention was missing.
+SAP wins mean Ames R² on the real mixed-type table. Ablations show that
+is **not** MiniLM names/cells and **not** bagging=8. Quality is close on
+Adult/credit-g; even the fair TabICL latency is still ~80× faster at
+n=1000. No run was `degraded`. FlashAttention was missing.
 
 ![Quality](results/figures/quality.png)
 
@@ -50,11 +54,12 @@ engage. Quality is close on Adult/credit-g; matched-n predict is still
   CatBoost that keeps pandas column names, matches the context budget,
   splits load/warmup/matched-n latency from full-test quality, and
   records `fit_kind: context_store` (no FM training or fine-tune).
-- On two independent OpenShift H100s, 3 seeds × full Ames (2930×79,
-  bagging=8) + German credit + Adult: SAP-RPT wins Ames R²
-  (0.936 ± 0.001) once bagging can engage; TabICL still wins credit-g;
-  CatBoost-tuned wins Adult. Matched 1000-row SAP latency is ~30× TabICL
-  (~16.5s vs ~0.5s on Adult); full 14.6k Adult test remains ~245s.
+- On two independent OpenShift H100s, 3 seeds × full Ames (2930×79)
+  + German credit + Adult + California: SAP-RPT wins Ames mean R²
+  (0.936 ± 0.001) even at bagging=1 and with names/cells destroyed;
+  TabICL still wins credit-g; CatBoost-tuned wins Adult. Fair TabICL
+  Adult matched-n latency is 0.20s (not 0.54s); SAP is ~16.5s / ~245s
+  full test. TabPFN credit-g blocked on Prior Labs license.
 - Documented how SAP-RPT would scale (context KV-cache, bagging as data
   parallel, FSDP2 / TorchComms) without pretending this comparison was
   distributed training.
@@ -62,25 +67,19 @@ engage. Quality is close on Adult/credit-g; matched-n predict is still
 ## Protocol
 
 Headline numbers come from [`configs/comprehensive.yaml`](configs/comprehensive.yaml)
-(full Ames, matched latency, tuned CatBoost, TabICL+skrub). The 8192 /
-`house_prices` matrix is [`configs/full.yaml`](configs/full.yaml). The
-original short diagnostic is [`configs/default.yaml`](configs/default.yaml).
-Write-up: [`docs/protocol.md`](docs/protocol.md).
+plus the [`configs/ablation.yaml`](configs/ablation.yaml) isolation runs.
+Older matrices: [`configs/full.yaml`](configs/full.yaml) (Kaggle Ames 1460),
+[`configs/default.yaml`](configs/default.yaml) (v1 / OpenML 531). Write-up:
+[`docs/protocol.md`](docs/protocol.md).
 
-- One seed (`42`), 70/30 split, stratified for classification.
-- Matched context cap `min(n_train, 2048)` for **all** models.
-- Datasets: OpenML `credit-g` (31), Ames housing (531), sklearn
-  California housing (numeric control).
-- SAP-RPT: released `SAP/sap-rpt-1-oss`, `max_context_size=2048`,
-  `bagging=1`. OOM retries at 512 and marks `degraded`.
-- TabICL: released TabICLv2 checkpoint, `n_estimators=4`, `kv_cache=True`.
-  No `tabicl.train`. FlashAttention is optional and is not compiled here.
-- CatBoost: 200 iterations, CPU, labeled `catboost-default`.
-- Tiny sweep on `credit-g` only: SAP `{512, 2048}`, TabICL `{1, 4}`
-  estimators.
-- Dropped from v1: TabICL+skrub, Adult, 3-seed averages, 8192/bagging=8.
-  Those knobs live in [`configs/full.yaml`](configs/full.yaml) as
-  documentation only.
+- Seeds `{42, 123, 7}`, 70/30 split, stratified for classification.
+- Matched context cap `min(n_train, 8192)`; Ames SAP uses `max_context_size=2048` so bagging=8 can engage.
+- Datasets: full Ames (ISU ~2930×79), OpenML `credit-g`, OpenML Adult; California in the ablation pass.
+- SAP-RPT: released `SAP/sap-rpt-1-oss`. Adult 8192/8. Ames 2048/8. OOM retries and `degraded`.
+- TabICL: TabICLv2, `n_estimators=8`, `kv_cache=True`. FlashAttention was not compiled.
+- CatBoost 500 iterations plus a tiny tuned grid. TabICL+skrub on Ames+credit-g. TabPFN on credit-g only.
+- Ablations keep the same splits: bagging=1, anonymized column names, hashed categorical cells, credit-g 512×8 bagging, California, TabPFN, Adult TabICL burn-in.
+- SAP Ames mean R² wins; seed 123 TabICL is higher. Bagging=8 and MiniLM names are **not** why. That is in `docs/findings.md`.
 
 Smoke test: `load_breast_cancer()` via `scripts/smoke_test.py`.
 
@@ -89,7 +88,9 @@ Smoke test: `load_breast_cancer()` via `scripts/smoke_test.py`.
 ```
 configs/default.yaml          # v1 short diagnostic
 configs/full.yaml             # 8192 / house_prices Ames matrix
-configs/comprehensive.yaml    # extra pass (headline)
+configs/comprehensive.yaml    # extra pass (headline quality)
+configs/ablation.yaml         # bagging × semantics isolation
+scripts/run_ablation.py
 src/saprpt_vs_tabicl/         # loaders, splits, adapters, profiler, report
 scripts/run_benchmark.py
 scripts/run_context_sweep.py
@@ -102,6 +103,7 @@ docs/scaling_memo.md          # FSDP/DDP/TorchComms live here, not in the run
 docs/cluster.md
 docs/findings.md
 results/raw/                  # gitignored per-run JSON
+results/ablation/             # gitignored ablation JSON
 results/summary.json          # committed after collect
 results/figures/              # quality + log-latency bars
 ```
@@ -143,7 +145,9 @@ Python ≥ 3.11, a GPU for the FMs, a Hugging Face login that can read
 pip install -e ../sap-rpt-1-oss
 pip install -e .
 python scripts/smoke_test.py
-python scripts/run_benchmark.py --config configs/comprehensive.yaml --models sap,tabicl,catboost,catboost_tuned,tabicl_skrub
+python scripts/run_ablation.py --role sap
+python scripts/run_ablation.py --role other
+python scripts/generate_report.py --raw results/raw --raw results/ablation
 python scripts/run_context_sweep.py --model sap
 python scripts/run_context_sweep.py --model tabicl
 python scripts/generate_report.py

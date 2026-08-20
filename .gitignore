@@ -12,6 +12,7 @@ venv/
 results/raw/
 results/full/
 results/v1/
+results/ablation/
 results/cluster-logs/
 *.jsonl
 

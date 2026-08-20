@@ -1,0 +1,43 @@
+# Ablation protocol on the same splits as comprehensive.yaml.
+# Isolates Ames bagging vs MiniLM semantics; adds California, credit-g bagging, TabPFN, TabICL warmup.
+protocol: ablation
+seed: 42
+seeds: [42, 123, 7]
+test_size: 0.3
+context_cap: 8192
+n_test_latency: 1000
+warmup_rows: 8
+warmup_rounds: 3
+latency_burn_in: true
+out_dir: results/ablation
+
+datasets:
+  - credit-g
+  - ames_housing
+  - adult
+  - california_housing
+
+tabpfn_datasets:
+  - credit-g
+
+dataset_overrides:
+  ames_housing:
+    sap:
+      max_context_size: 2048
+      bagging: 8
+      test_chunk_size: 1000
+      oom_fallback_context: 512
+
+models:
+  sap:
+    max_context_size: 8192
+    bagging: 8
+    test_chunk_size: 1000
+    oom_fallback_context: 2048
+  tabicl:
+    n_estimators: 8
+    kv_cache: true
+  catboost:
+    iterations: 500
+    verbose: false
+    allow_writing_files: false

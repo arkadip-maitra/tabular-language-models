@@ -52,10 +52,13 @@ class ExperimentConfig:
     context_cap: int = 2048
     n_test_latency: int = 1000
     warmup_rows: int = 8
+    warmup_rounds: int = 1
+    latency_burn_in: bool = False
     out_dir: str = "results/raw"
     protocol: str = "default"
     datasets: list[str] = field(default_factory=lambda: ["credit-g", "ames_housing", "california_housing"])
     skrub_datasets: list[str] = field(default_factory=lambda: ["credit-g", "ames_housing"])
+    tabpfn_datasets: list[str] = field(default_factory=lambda: ["credit-g"])
     dataset_overrides: dict[str, Any] = field(default_factory=dict)
     sap: SapConfig = field(default_factory=SapConfig)
     tabicl: TabiclConfig = field(default_factory=TabiclConfig)
@@ -98,10 +101,13 @@ class ExperimentConfig:
             context_cap=int(raw.get("context_cap", 2048)),
             n_test_latency=int(raw.get("n_test_latency", 1000)),
             warmup_rows=int(raw.get("warmup_rows", 8)),
+            warmup_rounds=int(raw.get("warmup_rounds", 1)),
+            latency_burn_in=bool(raw.get("latency_burn_in", False)),
             out_dir=str(raw.get("out_dir", "results/raw")),
             protocol=str(raw.get("protocol", Path(path).stem)),
             datasets=list(raw.get("datasets") or ["credit-g", "ames_housing", "california_housing"]),
             skrub_datasets=list(raw.get("skrub_datasets") or ["credit-g", "ames_housing"]),
+            tabpfn_datasets=list(raw.get("tabpfn_datasets") or ["credit-g"]),
             dataset_overrides=dict(raw.get("dataset_overrides") or {}),
             sap=_from_dict(SapConfig, sap_raw),
             tabicl=_from_dict(TabiclConfig, tabicl_raw),

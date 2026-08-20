@@ -14,6 +14,9 @@ CONFIG="${CONFIG:-configs/full.yaml}"
 if [[ "${CONFIG}" == *comprehensive* ]]; then
   SKIP_SWEEP="${SKIP_SWEEP:-1}"
   TABICL_MODELS="${TABICL_MODELS:-tabicl,catboost,catboost_tuned,tabicl_skrub}"
+elif [[ "${CONFIG}" == *ablation* ]]; then
+  SKIP_SWEEP=1
+  TABICL_MODELS="${TABICL_MODELS:-other}"
 else
   SKIP_SWEEP="${SKIP_SWEEP:-0}"
   TABICL_MODELS="${TABICL_MODELS:-tabicl,catboost}"
@@ -25,7 +28,7 @@ echo "config: ${CONFIG}"
 echo "tabicl models: ${TABICL_MODELS}"
 echo "skip sweep: ${SKIP_SWEEP}"
 
-conda_exec "${SAP_POD}" "mkdir -p results/raw results/full"
+conda_exec "${SAP_POD}" "mkdir -p results/raw results/full results/ablation"
 if [[ "${CONFIG}" == *comprehensive* ]]; then
   echo "archiving previous raw JSON so skip-existing cannot reuse 1460-row Ames"
   conda_exec "${SAP_POD}" "shopt -s nullglob; mv results/raw/*.json results/full/ 2>/dev/null || true; mkdir -p results/raw"
@@ -41,13 +44,21 @@ conda_exec "${TABICL_POD}" "python scripts/smoke_test.py --skip-sap" \
   | tee "${LOG_DIR}/smoke-tabicl.log"
 
 echo "=== parallel pretrained benchmark (${CONFIG}) ==="
-conda_exec "${SAP_POD}" "python scripts/run_benchmark.py --config ${CONFIG} --models sap --out results/raw --skip-existing" \
-  > "${LOG_DIR}/bench-sap.log" 2>&1 &
-sap_pid=$!
-
-conda_exec "${TABICL_POD}" "python scripts/run_benchmark.py --config ${CONFIG} --models ${TABICL_MODELS} --out results/raw --skip-existing" \
-  > "${LOG_DIR}/bench-tabicl.log" 2>&1 &
-tabicl_pid=$!
+if [[ "${CONFIG}" == *ablation* ]]; then
+  conda_exec "${SAP_POD}" "python scripts/run_ablation.py --config ${CONFIG} --role sap --out results/ablation --skip-existing" \
+    > "${LOG_DIR}/ablation-sap.log" 2>&1 &
+  sap_pid=$!
+  conda_exec "${TABICL_POD}" "python scripts/run_ablation.py --config ${CONFIG} --role other --out results/ablation --skip-existing" \
+    > "${LOG_DIR}/ablation-tabicl.log" 2>&1 &
+  tabicl_pid=$!
+else
+  conda_exec "${SAP_POD}" "python scripts/run_benchmark.py --config ${CONFIG} --models sap --out results/raw --skip-existing" \
+    > "${LOG_DIR}/bench-sap.log" 2>&1 &
+  sap_pid=$!
+  conda_exec "${TABICL_POD}" "python scripts/run_benchmark.py --config ${CONFIG} --models ${TABICL_MODELS} --out results/raw --skip-existing" \
+    > "${LOG_DIR}/bench-tabicl.log" 2>&1 &
+  tabicl_pid=$!
+fi
 
 wait "${sap_pid}"
 sap_status=$?

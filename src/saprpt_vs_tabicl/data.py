@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 from typing import Literal
 
 import pandas as pd
@@ -63,7 +64,52 @@ def stringify_frame(frame: pd.DataFrame) -> pd.DataFrame:
         if is_categorical_series(out[col]):
             out[col] = out[col].astype(object).where(out[col].notna(), other=None)
             out[col] = out[col].map(lambda v: None if v is None or (isinstance(v, float) and pd.isna(v)) else str(v))
+            out[col] = out[col].astype(object)
     return out
+
+
+SEMANTIC_MODES = ("original", "anonymize_columns", "hash_categoricals", "anonymize_and_hash")
+
+
+def _hash_cell(value) -> str | None:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except (TypeError, ValueError):
+        pass
+    digest = hashlib.md5(str(value).encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
+    return f"h_{digest}"
+
+
+def anonymize_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    """Replace English column names with col_000, col_001, ... Values stay put."""
+    out = frame.copy()
+    out.columns = [f"col_{i:03d}" for i in range(out.shape[1])]
+    return out
+
+
+def hash_categoricals(frame: pd.DataFrame) -> pd.DataFrame:
+    """Replace categorical/cell strings with stable hashes. Numerics unchanged."""
+    out = frame.copy()
+    for col in out.columns:
+        if is_categorical_series(out[col]):
+            out[col] = out[col].map(_hash_cell).astype(object)
+    return out
+
+
+def apply_semantic_transform(frame: pd.DataFrame, mode: str | None) -> pd.DataFrame:
+    """Destroy names and/or cell strings after the split so row identity stays matched."""
+    if mode in {None, "", "original"}:
+        return frame.copy()
+    if mode == "anonymize_columns":
+        return anonymize_columns(frame)
+    if mode == "hash_categoricals":
+        return hash_categoricals(frame)
+    if mode == "anonymize_and_hash":
+        return anonymize_columns(hash_categoricals(frame))
+    raise KeyError(f"Unknown semantic mode {mode!r}. Known: {SEMANTIC_MODES}")
 
 
 def looks_like_full_ames(n_rows: int, n_cols: int) -> bool:

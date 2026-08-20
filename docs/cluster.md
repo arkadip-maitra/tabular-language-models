@@ -68,7 +68,8 @@ The rest of this page is the intended 2-node env if those GPUs are free.
 Target wall clock **after pods are Ready and deps exist on the PVC**:
 under 45 minutes for `full.yaml`. `comprehensive.yaml` is longer (full Ames
 SAP bagging=8 + tuned CatBoost + TabICL+skrub; Adult full-test SAP still
-dominates). First miniforge + torch + HF checkpoint download is a
+dominates). `ablation.yaml` was ~27 min wall on the same H100s (75 JSON,
+TabPFN license-blocked). First miniforge + torch + HF checkpoint download is a
 one-time PVC cost and can take longer.
 
 ## Exact commands
@@ -168,6 +169,7 @@ To force a clean conda, delete `/workspace/gpu-2node-1gpu-env/.deps-ok-v1`
 | --- | --- |
 | Pods Pending, no GPU | DRA claim / node already has a GPU env. Check `oc get resourceclaim -n arkadip-maitra` and other `gpu-*-env` deployments |
 | `hf_hub_download` 401/403 | Token not copied; re-run `hf_auth.sh` |
+| TabPFN `TabPFNLicenseError` | `tabpfn` 8.x needs `TABPFN_TOKEN` from priorlabs.ai; not the HF token |
 | SAP OOM at 2048 | Runner retries 512, writes `degraded`. Do not lower `context_cap` by hand |
 | TabICL import error | Bootstrap `tabicl>=2` missing regressor API; check `python -c 'from tabicl import TabICLRegressor'` |
 | `wait.sh` stuck on sentinel | Other pod still installing torch; read `oc logs deploy/gpu-2node-1gpu-h72vf` |

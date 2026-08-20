@@ -10,15 +10,16 @@ is allowed to answer:
 It is **not** allowed to answer “which tabular foundation model is SOTA.”
 That would require TabArena / CARTE.
 
-Three configs exist:
+Four configs exist:
 
 | Config | What it is |
 | --- | --- |
 | [`configs/default.yaml`](../configs/default.yaml) | v1 diagnostic (seed 42, cap 2048, bagging 1). Ames was wrongly OpenML 531. |
 | [`configs/full.yaml`](../configs/full.yaml) | 3-seed 8192 matrix on Kaggle-train Ames (`house_prices`, 1460 rows). Bagging=8 did **not** engage on Ames. |
 | [`configs/comprehensive.yaml`](../configs/comprehensive.yaml) | Extra pass: full Ames (~2930), matched `n_test_latency=1000`, profile split, `catboost-tuned`, TabICL+skrub on Ames+credit-g. Ames SAP override is `max_context_size=2048` / `bagging=8`. |
+| [`configs/ablation.yaml`](../configs/ablation.yaml) | Same splits: Ames bagging=1, name/cell destruction, credit-g 512×8 bagging, California numeric control, TabPFN on credit-g, TabICL Adult latency burn-in. |
 
-Headline numbers in `docs/findings.md` are from the latest collected protocol.
+Headline numbers in `docs/findings.md` are from the latest collected protocol (comprehensive + ablation).
 
 ## Extra pass (`comprehensive.yaml`)
 
@@ -36,6 +37,23 @@ Headline numbers in `docs/findings.md` are from the latest collected protocol.
 
 `fit()` for SAP-RPT and TabICL is recorded as `fit_kind: context_store`.
 CatBoost is `fit_kind: supervised_train`. Logs that claim otherwise are bugs.
+
+## Ablation (`ablation.yaml`)
+
+Same seeds and 70/30 splits as comprehensive. Transforms run **after** the split.
+
+| Job | Isolates |
+| --- | --- |
+| Ames SAP `bagging=1` | Whether the Ames win needs 8 bags, not just 2051 rows |
+| Ames + credit-g `anonymize_columns` | MiniLM column-name semantics |
+| Ames + credit-g `hash_categoricals` | MiniLM cell-string semantics |
+| Ames + credit-g `anonymize_and_hash` | both |
+| credit-g SAP `max_context_size=512`, `bagging=8` | bagging on a table that cannot bag at 2048 |
+| California housing | numeric-only control at 8192 / bagging=8 |
+| TabPFN on credit-g only | Prior Labs small-data FM, not Adult/Ames. `tabpfn` 8.4.0 needs `TABPFN_TOKEN`; cluster runs are `TabPFNLicenseError`. |
+| Adult TabICL with 3 warmups + untimed 1000-row burn-in | cold-start contamination of `latency_s` |
+
+Ablation latency uses `warmup_rounds=3` and `latency_burn_in=true`. Comprehensive Adult TabICL means remain in `results/raw/` for comparison.
 
 ## What ran in v1
 
